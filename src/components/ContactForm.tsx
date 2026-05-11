@@ -5,13 +5,37 @@ import { Send, CheckCircle2 } from 'lucide-react';
 export default function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setStatus('submitting');
-    // Simulate API call
-    setTimeout(() => {
-      setStatus('success');
-    }, 1500);
+    
+    const formData = new FormData(e.currentTarget as HTMLFormElement);
+    const data = {
+      name: formData.get('name'),
+      email: formData.get('email'),
+      subject: formData.get('subject'),
+      message: formData.get('message'),
+    };
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (response.ok) {
+        setStatus('success');
+      } else {
+        throw new Error('Failed to send message');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      setStatus('idle');
+      alert('Hubo un error al enviar el mensaje. Por favor, inténtelo de nuevo.');
+    }
   };
 
   return (
@@ -70,6 +94,7 @@ export default function ContactForm() {
                       <label className="block text-sm font-medium text-brand-primary/70 mb-2">Nombre Completo</label>
                       <input 
                         required
+                        name="name"
                         type="text" 
                         className="w-full px-4 py-3 rounded-xl border border-brand-primary/10 focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none transition-all bg-brand-primary/5"
                         placeholder="Ej. Juan Pérez"
@@ -79,6 +104,7 @@ export default function ContactForm() {
                       <label className="block text-sm font-medium text-brand-primary/70 mb-2">Email</label>
                       <input 
                         required
+                        name="email"
                         type="email" 
                         className="w-full px-4 py-3 rounded-xl border border-brand-primary/10 focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none transition-all bg-brand-primary/5"
                         placeholder="juan@ejemplo.com"
@@ -87,7 +113,7 @@ export default function ContactForm() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-brand-primary/70 mb-2">Asunto</label>
-                    <select className="w-full px-4 py-3 rounded-xl border border-brand-primary/10 focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none transition-all bg-brand-primary/5 appearance-none">
+                    <select name="subject" className="w-full px-4 py-3 rounded-xl border border-brand-primary/10 focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none transition-all bg-brand-primary/5 appearance-none">
                       <option>Declaración IRPF</option>
                       <option>Planificación Fiscal</option>
                       <option>Inspección Tributaria</option>
@@ -98,6 +124,7 @@ export default function ContactForm() {
                     <label className="block text-sm font-medium text-brand-primary/70 mb-2">Mensaje</label>
                     <textarea 
                       required
+                      name="message"
                       rows={4}
                       className="w-full px-4 py-3 rounded-xl border border-brand-primary/10 focus:ring-2 focus:ring-brand-accent focus:border-transparent outline-none transition-all bg-brand-primary/5"
                       placeholder="Describa brevemente su consulta..."
